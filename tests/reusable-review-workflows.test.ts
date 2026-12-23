@@ -71,18 +71,20 @@ describe('reusable OSSAR scan', () => {
 });
 
 describe('reusable adversarial review gate', () => {
-  it('keeps the blocking flags on both providers', () => {
-    expect(adversarial.match(/--fail-on high/gu)).toHaveLength(2);
-    expect(adversarial.match(/--fail-on-empty/gu)).toHaveLength(2);
-    expect(adversarial.match(/--verify/gu)).toHaveLength(2);
-    expect(adversarial.match(/--passes "\$PASSES"/gu)).toHaveLength(2);
+  it('keeps the blocking flags', () => {
+    expect(adversarial.match(/--fail-on high/gu)).toHaveLength(1);
+    expect(adversarial.match(/--fail-on-empty/gu)).toHaveLength(1);
+    expect(adversarial.match(/--verify/gu)).toHaveLength(1);
+    expect(adversarial.match(/--passes "\$PASSES"/gu)).toHaveLength(1);
   });
 
-  it('defaults to two passes and keeps Haiku on both providers', () => {
+  it('defaults to two passes and keeps Haiku 5.5 at xhigh effort', () => {
     expect(adversarial).toMatch(/passes:\n(?:\s+.*\n)*?\s+default: 2\n/u);
-    expect(adversarial).toContain('--model haiku');
     expect(adversarial).toContain('--model claude-haiku-5-5');
-    expect(adversarial).toContain('CLAUDE_CODE_SUBAGENT_MODEL: haiku');
+    expect(adversarial).toContain(
+      'CLAUDE_CODE_SUBAGENT_MODEL: claude-haiku-5-5'
+    );
+    expect(adversarial).toContain('CLAUDE_CODE_EFFORT_LEVEL: xhigh');
     expect(adversarial).toContain("CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1'");
   });
 
