@@ -22,7 +22,7 @@ jobs:
     env:
       HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
       # Keep Claude CLI helpers on Haiku if the reviewer launches any.
-      CLAUDE_CODE_SUBAGENT_MODEL: claude-haiku-5-5
+      CLAUDE_CODE_SUBAGENT_MODEL: haiku
       CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1'
       CLAUDE_CODE_EFFORT_LEVEL: xhigh
     steps:

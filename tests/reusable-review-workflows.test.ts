@@ -81,9 +81,7 @@ describe('reusable adversarial review gate', () => {
   it('defaults to two passes and keeps Haiku 5.5 at xhigh effort', () => {
     expect(adversarial).toMatch(/passes:\n(?:\s+.*\n)*?\s+default: 2\n/u);
     expect(adversarial).toContain('--model claude-haiku-5-5');
-    expect(adversarial).toContain(
-      'CLAUDE_CODE_SUBAGENT_MODEL: claude-haiku-5-5'
-    );
+    expect(adversarial).toContain('CLAUDE_CODE_SUBAGENT_MODEL: haiku');
     expect(adversarial).toContain('CLAUDE_CODE_EFFORT_LEVEL: xhigh');
     expect(adversarial).toContain("CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1'");
   });
