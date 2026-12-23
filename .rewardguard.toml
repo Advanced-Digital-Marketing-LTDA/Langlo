@@ -9,6 +9,7 @@ model = "jev-1.13.0"   # pin a version; jev-latest is rejected
 [explainer]
 model = "claude-haiku-5-5"
 effort = "xhigh"
+timeout_seconds = 600
 
 # Optional: turn a rule off
 # [rules]

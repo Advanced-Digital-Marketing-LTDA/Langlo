@@ -1,7 +1,7 @@
 name: Reusable adversarial review
 
 # Shared by the Advanced-Digital-Marketing-LTDA repositories. Callers pass
-# `secrets: inherit` (org-level CLAUDE_CODE_OAUTH_TOKEN) and set their own
+# only the org-level CLAUDE_CODE_OAUTH_TOKEN secret and set their own
 # triggers and concurrency. `tools-ref` must be the same Langlo commit the
 # caller pins this workflow to: it supplies the locked review-tool lockfile.
 on:
@@ -41,9 +41,14 @@ jobs:
             echo "::error::tools-ref must be a full 40-character commit SHA."
             exit 1
           fi
-      - name: Report a missing credential
-        if: ${{ env.HAS_OAUTH != 'true' }}
-        run: echo '::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; adversarial review skipped.'
+      - name: Require the review token
+        if: ${{ env.HAS_OAUTH != 'true' && github.actor != 'dependabot[bot]' }}
+        run: |
+          echo '::error::CLAUDE_CODE_OAUTH_TOKEN is not set; the adversarial review cannot run.'
+          exit 1
+      - name: Report a skipped Dependabot review
+        if: ${{ env.HAS_OAUTH != 'true' && github.actor == 'dependabot[bot]' }}
+        run: echo '::notice::Dependabot pull requests do not receive CLAUDE_CODE_OAUTH_TOKEN; adversarial review skipped.'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: ${{ env.HAS_OAUTH == 'true' }}
         with:
