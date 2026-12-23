@@ -164,6 +164,28 @@ jobs:
           if-no-files-found: ignore
           retention-days: 3
 
+  verify-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24.19.0
+          cache: npm
+      - run: npm install --global npm@11.9.0 --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - run: npx --no-install svelte-kit sync
+      - name: Fail new and changed tests that detect nothing
+        uses: Advanced-Digital-Marketing-LTDA/workflows/verify-tests@4fc7d33477acfd26dacb8598e6ecd48d67ba27c8
+        with:
+          base: origin/${{ github.base_ref }}
+          tests: '{src,tests}/**/*.test.ts'
+
   codecov:
     needs: foundation
     if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
