@@ -8,7 +8,7 @@ model = "jev-1.13.0"   # pin a version; jev-latest is rejected
 
 [explainer]
 model = "claude-haiku-5-5"
-effort = "low"
+effort = "xhigh"
 
 # Optional: turn a rule off
 # [rules]
