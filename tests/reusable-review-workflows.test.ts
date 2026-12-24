@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -12,6 +13,10 @@ const claude = readFileSync(
   new URL('../.github/workflows/reusable-claude-review.yml', import.meta.url),
   'utf8'
 );
+const localAdversarial = readFileSync(
+  new URL('../.github/workflows/adversarial-review.yml', import.meta.url),
+  'utf8'
+);
 
 const ossar = readFileSync(
   new URL('../.github/workflows/reusable-ossar.yml', import.meta.url),
@@ -22,6 +27,27 @@ const rewardguard = readFileSync(
   new URL('../.github/workflows/rewardguard.yml', import.meta.url),
   'utf8'
 );
+
+function step(workflow: string, name: string) {
+  const start = workflow.indexOf(`      - name: ${name}\n`);
+  if (start < 0) throw new Error(`Missing step: ${name}`);
+  const next = workflow.indexOf('\n      - ', start + 1);
+  const text = workflow.slice(start, next < 0 ? undefined : next);
+  const block = /^ {8}run: \|\n((?: {10}.*(?:\n|$)|\n)+)/mu.exec(text);
+  if (!block) throw new Error(`Missing script: ${name}`);
+  return {
+    start,
+    text,
+    condition: /^ {8}if: (.+)$/mu.exec(text)?.[1],
+    script: block[1].replace(/^ {10}/gmu, '')
+  };
+}
+
+const run = (script: string, env: Record<string, string> = {}) =>
+  spawnSync('bash', ['-e', '-c', script], {
+    encoding: 'utf8',
+    env: { ...process.env, ...env }
+  });
 
 const ossarTools = (/^\s+tools:\s*(.+)$/mu.exec(ossar)?.[1] ?? '')
   .toLowerCase()
@@ -91,7 +117,12 @@ describe('reusable adversarial review gate', () => {
     const firstCheckout = adversarial.indexOf('actions/checkout@');
     expect(validation).toBeGreaterThan(-1);
     expect(validation).toBeLessThan(firstCheckout);
-    expect(adversarial).toContain('exit 1');
+    const { script } = step(
+      adversarial,
+      'Require a full commit SHA for tools-ref'
+    );
+    expect(run(script, { TOOLS_REF: 'a'.repeat(40) }).status).toBe(0);
+    expect(run(script, { TOOLS_REF: 'main' }).status).toBe(1);
   });
 
   it('checks the tools out inside the workspace, never under runner.temp', () => {
@@ -107,6 +138,26 @@ describe('reusable adversarial review gate', () => {
     expect(adversarial).toContain(
       'github.event.pull_request.head.repo.full_name == github.repository'
     );
+  });
+});
+
+describe.each([
+  ['reusable', adversarial],
+  ['Langlo', localAdversarial]
+])('%s adversarial review token gate', (_name, workflow) => {
+  it('fails before any checkout when the token is missing, except for Dependabot', () => {
+    const gate = step(workflow, 'Require the review token');
+    expect(gate.condition).toBe(
+      "${{ env.HAS_OAUTH != 'true' && github.actor != 'dependabot[bot]' }}"
+    );
+    expect(gate.start).toBeLessThan(workflow.indexOf('actions/checkout@'));
+    expect(gate.text).not.toContain('continue-on-error');
+    expect(workflow).toContain(
+      "HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}"
+    );
+    const result = run(gate.script);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain('::error::CLAUDE_CODE_OAUTH_TOKEN');
   });
 });
 

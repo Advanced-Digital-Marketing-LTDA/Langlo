@@ -25,4 +25,6 @@ Andrew chose adversarial-review (npm 2.11.1, published 2026-10-06) as the one pa
 
 Superseded, 2026-10-15: the workflow now uses the `CLAUDE_CODE_OAUTH_TOKEN` repository secret through `--provider claude`, with `ANTHROPIC_API_KEY` as an optional fallback (see `docs/evidence/qa-defense-layers.md`).
 
+Superseded, 2026-12-23: the workflow uses only `CLAUDE_CODE_OAUTH_TOKEN`. There is no `ANTHROPIC_API_KEY` fallback, and a missing token fails the check; Dependabot pull requests are skipped with a notice.
+
 Local evidence: the pinned install succeeded, and `--prompt-only` against `origin/main` built the prompt with exit 0 and no model call. Without a key, the real run failed closed with exit 1 (Anthropic 404), which is why the workflow guards every step on the secret. No provider call succeeded locally. A hosted run that makes a real call is pending until the secret is added.

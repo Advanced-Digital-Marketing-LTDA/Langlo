@@ -1,8 +1,9 @@
 name: Adversarial review
 
-# Opt-in AI review (see AGENTS.md). It runs only on same-repository pull
-# requests, using the CLAUDE_CODE_OAUTH_TOKEN repository secret (Claude
-# subscription, from `claude setup-token`).
+# AI review (see AGENTS.md). It runs only on same-repository pull requests and
+# fails when the CLAUDE_CODE_OAUTH_TOKEN repository secret (Claude
+# subscription, from `claude setup-token`) is missing. Dependabot pull
+# requests do not receive that secret, so they are skipped with a notice.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -18,7 +19,8 @@ jobs:
   adversarial-review:
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Two passes and up to 10 finding checks at 10 minutes each, plus 15 for setup.
+    timeout-minutes: 135
     env:
       HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
       # Keep Claude CLI helpers on Haiku if the reviewer launches any.
@@ -26,9 +28,14 @@ jobs:
       CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1'
       CLAUDE_CODE_EFFORT_LEVEL: xhigh
     steps:
-      - name: Report a missing credential
-        if: ${{ env.HAS_OAUTH != 'true' }}
-        run: echo '::notice::CLAUDE_CODE_OAUTH_TOKEN is not set; adversarial review skipped.'
+      - name: Require the review token
+        if: ${{ env.HAS_OAUTH != 'true' && github.actor != 'dependabot[bot]' }}
+        run: |
+          echo '::error::CLAUDE_CODE_OAUTH_TOKEN is not set; the adversarial review cannot run.'
+          exit 1
+      - name: Report a skipped Dependabot review
+        if: ${{ env.HAS_OAUTH != 'true' && github.actor == 'dependabot[bot]' }}
+        run: echo '::notice::Dependabot pull requests do not receive CLAUDE_CODE_OAUTH_TOKEN; adversarial review skipped.'
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: ${{ env.HAS_OAUTH == 'true' }}
         with:
