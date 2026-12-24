@@ -49,6 +49,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.useRealTimers();
   close?.();
   close = undefined;
   await disposeFlashcardFixtures();
@@ -149,6 +150,9 @@ describe('home and analytics round trips', () => {
   });
 
   it('loads the analytics page in few round trips', async () => {
+    // Study days start at 04:00, so before then the day is not the UTC date.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-22T12:00:00.000Z'));
     const now = Date.now();
     await recordStudyTime(
       raw,

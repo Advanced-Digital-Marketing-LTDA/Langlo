@@ -1,7 +1,7 @@
 name: Claude review
 
 # Shared by the Advanced-Digital-Marketing-LTDA repositories. Callers pass
-# only the org-level CLAUDE_CODE_OAUTH_TOKEN secret and set their own
+# secrets by name (org-level CLAUDE_CODE_OAUTH_TOKEN) and set their own
 # triggers and concurrency. PR Review Toolkit specialist agents review the PR.
 # Same-repository pull requests only, using the CLAUDE_CODE_OAUTH_TOKEN
 # secret (Claude subscription, from `claude setup-token`);
