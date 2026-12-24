@@ -19,8 +19,8 @@ jobs:
   adversarial-review:
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    # Two passes plus one check per finding, each up to 10 minutes.
-    timeout-minutes: 60
+    # Covers two passes and up to 10 finding checks at 10 minutes each.
+    timeout-minutes: 120
     env:
       HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
       # Keep Claude CLI helpers on Haiku if the reviewer launches any.

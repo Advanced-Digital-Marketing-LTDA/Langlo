@@ -37,6 +37,7 @@ function step(workflow: string, name: string) {
   if (!block) throw new Error(`Missing script: ${name}`);
   return {
     start,
+    text,
     condition: /^ {8}if: (.+)$/mu.exec(text)?.[1],
     script: block[1].replace(/^ {10}/gmu, '')
   };
@@ -150,6 +151,10 @@ describe.each([
       "${{ env.HAS_OAUTH != 'true' && github.actor != 'dependabot[bot]' }}"
     );
     expect(gate.start).toBeLessThan(workflow.indexOf('actions/checkout@'));
+    expect(gate.text).not.toContain('continue-on-error');
+    expect(workflow).toContain(
+      "HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}"
+    );
     const result = run(gate.script);
     expect(result.status).toBe(1);
     expect(result.stdout).toContain('::error::CLAUDE_CODE_OAUTH_TOKEN');
