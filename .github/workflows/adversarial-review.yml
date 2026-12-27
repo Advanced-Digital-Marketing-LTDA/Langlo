@@ -26,7 +26,7 @@ jobs:
       # Keep Claude CLI helpers on Haiku if the reviewer launches any.
       CLAUDE_CODE_SUBAGENT_MODEL: haiku
       CLAUDE_CODE_SUBAGENT_MODEL_FORCE: '1'
-      CLAUDE_CODE_EFFORT_LEVEL: xhigh
+      CLAUDE_CODE_EFFORT_LEVEL: medium
     steps:
       - name: Require the review token
         if: ${{ env.HAS_OAUTH != 'true' && github.actor != 'dependabot[bot]' }}
