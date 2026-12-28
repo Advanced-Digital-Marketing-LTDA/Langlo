@@ -165,9 +165,10 @@ jobs:
           retention-days: 3
 
   verify-tests:
-    if: github.event_name == 'pull_request'
+    needs: [foundation, apkg-feasibility]
+    if: ${{ !failure() && !cancelled() && github.event_name == 'pull_request' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -181,7 +182,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx --no-install svelte-kit sync
       - name: Fail new and changed tests that detect nothing
-        uses: Advanced-Digital-Marketing-LTDA/workflows/verify-tests@b76bdd1dc5e39f159e51fdca3b75d7aabf674b86
+        uses: Advanced-Digital-Marketing-LTDA/workflows/verify-tests@b7c51ce179d3837abbc9ed3c3a5ab05f1aacd549
         with:
           base: origin/${{ github.base_ref }}
           tests: '{src,tests}/**/*.test.ts'
@@ -241,6 +242,17 @@ jobs:
           report-format: vitest
           comment: 'true'
           upload-receipt: 'true'
+
+  # Last, because it takes the longest.
+  adversarial-review:
+    needs:
+      [foundation, codecov, apkg-feasibility, merge-evidence-gate, verify-tests]
+    if: ${{ !failure() && !cancelled() && github.event_name == 'pull_request' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/adversarial-review.yml
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
 # No production secrets, privileged PR triggers, publishing, deployment or migrations.
 # Branch protection and an actual remote run remain separately verified operator gates.

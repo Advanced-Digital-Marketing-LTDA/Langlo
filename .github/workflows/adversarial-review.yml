@@ -5,15 +5,14 @@ name: Adversarial review
 # subscription, from `claude setup-token`) is missing. Dependabot pull
 # requests do not receive that secret, so they are skipped with a notice.
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+  # ci.yml calls it after the tests.
+  workflow_call:
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: adversarial-review-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   adversarial-review:
