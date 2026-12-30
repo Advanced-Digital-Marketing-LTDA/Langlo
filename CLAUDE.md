@@ -20,3 +20,5 @@ Test core behavior, not examples.
 - Never tie a test to one specific example, record, date, seed or exact output.
 - Every test must fail when the behavior it covers is broken.
 - Write a few tests that cover a behavior, not many that each cover one case.
+
+Test core mechanics, not scenarios. Test each mechanic in isolation with invariants (rules that always hold) and metamorphic properties (change one input, check the direction of the result) over generated inputs. Never assert on one named scenario, date, seed or exact outcome. Every test must fail when its mechanic is broken.
